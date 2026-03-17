@@ -1,28 +1,38 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Rating from "./Rating";
 import Price from "./Price";
 
 const Book = ({ book }) => {
-  const [img, setImg] = useState();
-
-  const mountedRef = useRef(true);
+  const [img, setImg] = useState(null);
 
   useEffect(() => {
-    const image = new Image();
-    image.src = book.url;
-    image.onload = () => {
+    let isActive = true;
+    const preloadedImage = new Image();
+
+    const handleImageLoad = () => {
       setTimeout(() => {
-        if (mountedRef.current) {
-          setImg(image);
+        if (isActive) {
+          setImg(preloadedImage);
         }
-      });
+      }, 300);
     };
+
+    const handleImageError = () => {
+      if (isActive) {
+        // Avoid getting stuck in skeleton mode if an image URL fails.
+        setImg({ src: book.url });
+      }
+    };
+
+    preloadedImage.onload = handleImageLoad;
+    preloadedImage.onerror = handleImageError;
+    preloadedImage.src = book.url;
+
     return () => {
-      mountedRef.current = false;
+      isActive = false;
     };
-  });
+  }, [book.url]);
 
   return (
     <div className="book">
