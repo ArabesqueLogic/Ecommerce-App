@@ -1,4 +1,3 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Book from "./ui/Book";
 import React from "react";
 import { books } from "../data";
